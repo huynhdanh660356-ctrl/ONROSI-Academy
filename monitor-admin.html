@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101014" />
+    <title>ONROSI | AI EXAM MONITOR</title>
+
+    <style>
+      :root {
+        --bg: #101014;
+        --panel: #1b1b22;
+        --panel2: #22222b;
+        --gold: #e5bd52;
+        --gold2: #b9943b;
+        --text: #f5f1e5;
+        --muted: #9999a5;
+        --green: #53d69a;
+        --red: #ff7373;
+        --orange: #ffbd59;
+        --border: rgba(229, 189, 82, 0.28);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 22px;
+        background: radial-gradient(
+            circle at 50% -20%,
+            #37301d 0,
+            transparent 42%
+          ),
+          var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 1px solid var(--gold2);
+        background: var(--gold);
+        color: #17120a;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        background: #f5d77d;
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      input {
+        background: #101014;
+        border: 1px solid var(--gold2);
+        color: white;
+        border-radius: 8px;
+        padding: 12px 14px;
+        outline: none;
+        width: 100%;
+      }
+
+      input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 2px rgba(229, 189, 82, 0.12);
+      }
+
+      .secondary {
+        background: transparent;
+        color: var(--gold);
+      }
+
+      .secondary:hover {
+        background: rgba(229, 189, 82, 0.1);
+      }
+
+      .header {
+        max-width: 1500px;
+        margin: 0 auto 25px;
+        text-align: center;
+      }
+
+      .brand {
+        color: var(--gold);
+        font-size: 14px;
+        letter-spacing: 7px;
+        font-weight: bold;
+      }
+
+      h1 {
+        margin: 12px 0 5px;
+        font-size: clamp(25px, 4vw, 42px);
+        letter-spacing: 2px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        letter-spacing: 2px;
+      }
+
+      .gold-line {
+        width: 100px;
+        height: 2px;
+        margin: 20px auto;
+        background: var(--gold);
+        box-shadow: 0 0 15px var(--gold);
+      }
+
+      .container {
+        max-width: 1500px;
+        margin: auto;
+      }
+
+      .panel {
+        background: rgba(27, 27, 34, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .panel-title {
+        color: var(--gold);
+        font-size: 17px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        margin: 0 0 15px;
+      }
+
+      .login-box {
+        max-width: 450px;
+        margin: 40px auto;
+      }
+
+      .login-box input {
+        margin: 7px 0;
+      }
+
+      .login-box button {
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .connection-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      #room {
+        width: min(320px, 100%);
+      }
+
+      .status-line {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .status-line.ok {
+        color: var(--green);
+      }
+      .status-line.error {
+        color: var(--red);
+      }
+      .status-line.warning {
+        color: var(--orange);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+      }
+
+      .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 9px;
+      }
+
+      .stat-value {
+        font-size: 27px;
+        color: var(--gold);
+        font-weight: bold;
+      }
+
+      .monitor-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .machine {
+        min-height: 225px;
+        background: linear-gradient(
+            145deg,
+            rgba(229, 189, 82, 0.035),
+            transparent 60%
+          ),
+          #17171d;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 15px;
+        overflow: hidden;
+      }
+
+      .machine.has-event {
+        border-color: rgba(83, 214, 154, 0.55);
+      }
+
+      .machine-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .machine-code {
+        color: var(--gold);
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+
+      .machine-number {
+        color: #777783;
+        font-size: 11px;
+      }
+
+      .machine-symbol {
+        text-align: center;
+        margin: 20px 0 12px;
+        color: rgba(229, 189, 82, 0.55);
+        font-size: 30px;
+        letter-spacing: 7px;
+        font-family: Georgia, serif;
+      }
+
+      .machine-state {
+        text-align: center;
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        color: var(--muted);
+      }
+
+      .machine.has-event .machine-state {
+        color: var(--green);
+      }
+
+      .machine-event {
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        margin-top: 13px;
+        padding-top: 10px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #d0d0d5;
+        overflow-wrap: anywhere;
+      }
+
+      .machine-time {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 5px;
+      }
+
+      .empty-note {
+        text-align: center;
+        color: #777783;
+        font-size: 11px;
+        margin-top: 8px;
+      }
+
+      .event-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .event-item {
+        display: grid;
+        grid-template-columns: 105px 130px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 13px;
+        background: #15151b;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .event-machine {
+        color: var(--gold);
+        font-weight: bold;
+      }
+
+      .event-type {
+        color: var(--green);
+        font-weight: bold;
+        overflow-wrap: anywhere;
+      }
+
+      .event-details {
+        color: #d0d0d5;
+        overflow-wrap: anywhere;
+      }
+
+      .event-time {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .footer {
+        text-align: center;
+        color: #696975;
+        font-size: 11px;
+        letter-spacing: 2px;
+        padding: 25px 0 5px;
+      }
+
+      @media (max-width: 1050px) {
+        .monitor-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 13px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .monitor-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .event-item {
+          grid-template-columns: 1fr 1fr;
+        }
+        .event-details {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 390px) {
+        .monitor-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="brand">∫ &nbsp; Σ &nbsp; π</div>
+      <h1>ONROSI AI EXAM MONITOR</h1>
+      <div class="subtitle">PHÒNG ĐIỀU HÀNH GIÁM THỊ</div>
+      <div class="gold-line"></div>
+    </header>
+
+    <main class="container">
+      <section id="loginPanel" class="panel login-box">
+        <h2 class="panel-title">XÁC THỰC GIÁM THỊ</h2>
+
+        <p class="status-line">
+          Đăng nhập bằng tài khoản ONROSI có quyền admin hoặc invigilator.
+        </p>
+
+        <input
+          id="email"
+          type="email"
+          placeholder="Email ONROSI"
+          autocomplete="username"
+        />
+
+        <input
+          id="password"
+          type="password"
+          placeholder="Mật khẩu"
+          autocomplete="current-password"
+        />
+
+        <button id="loginButton">ĐĂNG NHẬP</button>
+
+        <p id="loginStatus" class="status-line">Đang khởi tạo hệ thống...</p>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <section class="panel">
+          <div class="connection-row" style="justify-content: space-between">
+            <h2 class="panel-title" style="margin: 0">KẾT NỐI PHÒNG THI</h2>
+            <button id="logoutButton" class="secondary">ĐĂNG XUẤT</button>
+          </div>
+
+          <p class="status-line">Tài khoản: <span id="accountEmail">—</span></p>
+
+          <div class="connection-row">
+            <input id="room" placeholder="Mã phòng, ví dụ: ONROSI-001" />
+            <button id="connectButton">KẾT NỐI</button>
+            <button id="disconnectButton" class="secondary" disabled>
+              NGẮT KẾT NỐI
+            </button>
+          </div>
+
+          <div id="connectionStatus" class="status-line">
+            Chưa kết nối phòng thi.
+          </div>
+        </section>
+
+        <section class="stats">
+          <div class="stat">
+            <div class="stat-label">TỔNG MÁY</div>
+            <div class="stat-value">12</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">MÁY CÓ SỰ KIỆN</div>
+            <div class="stat-value" id="eventMachines">0</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">TỔNG SỰ KIỆN ĐÃ TẢI</div>
+            <div class="stat-value" id="eventCount">0</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">KẾT NỐI</div>
+            <div class="stat-value" id="systemStatus" style="font-size: 17px">
+              OFFLINE
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">12 MÀN HÌNH GIÁM SÁT</h2>
+
+          <div id="monitorGrid" class="monitor-grid"></div>
+
+          <p class="status-line">
+            Ô chưa có dữ liệu nghĩa là chưa nhận được sự kiện từ máy đó. Không
+            đồng nghĩa với việc máy chắc chắn đang trống. Các sự kiện cần được
+            giám thị xem xét trước khi đưa ra kết luận.
+          </p>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">NHẬT KÝ SỰ KIỆN MỚI NHẤT</h2>
+
+          <div id="eventList" class="event-list">
+            <p class="status-line">Chưa có dữ liệu.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">ONROSI ACADEMY · AI EXAM MONITOR</footer>
+
+    <script type="module">
+      import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+      // ================================================
+      // 1. SUPABASE CONFIGURATION
+      // ================================================
+
+      const SUPABASE_URL = 'https://sszdyreuxsippffysrcn.supabase.co';
+
+      const SUPABASE_ANON_KEY =
+        'sb_publishable_mQxGs9kDdzsqjJTXzJRUdw_o-37dGe5';
+
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+        },
+      });
+
+      // ================================================
+      // 2. CONSTANTS
+      // ================================================
+
+      const MACHINE_CODES = Array.from(
+        { length: 12 },
+        (_, index) => `ONR-${String(index + 1).padStart(3, '0')}`
+      );
+
+      const MAX_EVENTS = 100;
+
+      let currentUser = null;
+      let currentRoom = '';
+      let realtimeChannel = null;
+      let allEvents = [];
+
+      // ================================================
+      // 3. DOM ELEMENTS
+      // ================================================
+
+      const loginPanel = document.getElementById('loginPanel');
+
+      const dashboard = document.getElementById('dashboard');
+
+      const loginStatus = document.getElementById('loginStatus');
+
+      const connectionStatus = document.getElementById('connectionStatus');
+
+      const loginButton = document.getElementById('loginButton');
+
+      const logoutButton = document.getElementById('logoutButton');
+
+      const connectButton = document.getElementById('connectButton');
+
+      const disconnectButton = document.getElementById('disconnectButton');
+
+      const roomInput = document.getElementById('room');
+
+      const monitorGrid = document.getElementById('monitorGrid');
+
+      const eventList = document.getElementById('eventList');
+
+      // ================================================
+      // 4. CREATE 12 MACHINE CARDS
+      // ================================================
+
+      function createMachineCards() {
+        monitorGrid.innerHTML = '';
+
+        MACHINE_CODES.forEach((code, index) => {
+          const card = document.createElement('article');
+          card.className = 'machine';
+          card.id = `machine-${code}`;
+
+          const top = document.createElement('div');
+          top.className = 'machine-top';
+
+          const machineCode = document.createElement('div');
+          machineCode.className = 'machine-code';
+          machineCode.textContent = code;
+
+          const number = document.createElement('div');
+          number.className = 'machine-number';
+          number.textContent = `MÁY ${String(index + 1).padStart(2, '0')}`;
+
+          top.append(machineCode, number);
+
+          const symbol = document.createElement('div');
+          symbol.className = 'machine-symbol';
+          symbol.textContent = '∫  Σ  π';
+
+          const state = document.createElement('div');
+          state.className = 'machine-state';
+          state.textContent = 'MÁY TRỐNG';
+
+          const note = document.createElement('div');
+          note.className = 'empty-note';
+          note.textContent = 'CHƯA NHẬN DỮ LIỆU';
+
+          const event = document.createElement('div');
+          event.className = 'machine-event';
+          event.textContent = 'Chưa ghi nhận sự kiện.';
+
+          const time = document.createElement('div');
+          time.className = 'machine-time';
+          time.textContent = '—';
+
+          card.append(top, symbol, state, note, event, time);
+          monitorGrid.appendChild(card);
+        });
+      }
+
+      // ================================================
+      // 5. UTILITIES
+      // ================================================
+
+      function setConnectionStatus(message, type = '') {
+        connectionStatus.textContent = message;
+        connectionStatus.className = 'status-line ' + type;
+      }
+
+      function formatTime(value) {
+        if (!value) return 'Không rõ thời gian';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return 'Không rõ thời gian';
+        }
+
+        return date.toLocaleString('vi-VN', {
+          dateStyle: 'short',
+          timeStyle: 'medium',
+        });
+      }
+
+      function formatEventType(type) {
+        const labels = {
+          joined: 'VÀO PHÒNG',
+          exam_started: 'BẮT ĐẦU THI',
+          exam_finished: 'KẾT THÚC THI',
+          tab_hidden: 'TRANG BỊ ẨN',
+          tab_visible: 'TRỞ LẠI TRANG',
+          offline: 'MẤT KẾT NỐI',
+          online: 'CÓ KẾT NỐI',
+          heartbeat: 'TÍN HIỆU HOẠT ĐỘNG',
+        };
+
+        return labels[type] || type || 'SỰ KIỆN';
+      }
+
+      // ================================================
+      // 6. RENDER MACHINE CARDS
+      // ================================================
+
+      function renderMachines() {
+        const latestByMachine = new Map();
+
+        allEvents.forEach((event) => {
+          if (!MACHINE_CODES.includes(event.machine_code)) {
+            return;
+          }
+
+          const existing = latestByMachine.get(event.machine_code);
+
+          if (
+            !existing ||
+            new Date(event.event_time) > new Date(existing.event_time)
+          ) {
+            latestByMachine.set(event.machine_code, event);
+          }
+        });
+
+        let machinesWithEvents = 0;
+
+        MACHINE_CODES.forEach((code) => {
+          const card = document.getElementById(`machine-${code}`);
+
+          if (!card) return;
+
+          const event = latestByMachine.get(code);
+
+          const state = card.querySelector('.machine-state');
+
+          const note = card.querySelector('.empty-note');
+
+          const eventText = card.querySelector('.machine-event');
+
+          const time = card.querySelector('.machine-time');
+
+          card.classList.remove('has-event');
+
+          if (!event) {
+            state.textContent = 'MÁY TRỐNG';
+            note.textContent = 'CHƯA NHẬN DỮ LIỆU';
+            eventText.textContent = 'Chưa ghi nhận sự kiện.';
+            time.textContent = '—';
+            return;
+          }
+
+          machinesWithEvents++;
+
+          card.classList.add('has-event');
+
+          state.textContent = 'ĐÃ CÓ SỰ KIỆN';
+          note.textContent = 'DỮ LIỆU ĐÃ ĐƯỢC GHI NHẬN';
+
+          eventText.textContent =
+            formatEventType(event.event_type) +
+            (event.details ? ' · ' + event.details : '');
+
+          time.textContent = formatTime(event.event_time);
+        });
+
+        document.getElementById('eventMachines').textContent =
+          machinesWithEvents;
+
+        document.getElementById('eventCount').textContent = allEvents.length;
+      }
+
+      // ================================================
+      // 7. RENDER EVENT LOG
+      // ================================================
+
+      function renderEventList() {
+        eventList.innerHTML = '';
+
+        if (allEvents.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'status-line';
+          empty.textContent = 'Phòng này chưa có sự kiện nào.';
+
+          eventList.appendChild(empty);
+          return;
+        }
+
+        allEvents.slice(0, 30).forEach((event) => {
+          const item = document.createElement('div');
+          item.className = 'event-item';
+
+          const machine = document.createElement('div');
+          machine.className = 'event-machine';
+          machine.textContent = event.machine_code || 'Không rõ máy';
+
+          const type = document.createElement('div');
+          type.className = 'event-type';
+          type.textContent = formatEventType(event.event_type);
+
+          const details = document.createElement('div');
+          details.className = 'event-details';
+          details.textContent = event.details || 'Không có mô tả.';
+
+          const time = document.createElement('span');
+          time.className = 'event-time';
+          time.textContent = formatTime(event.event_time);
+
+          details.appendChild(time);
+          item.append(machine, type, details);
+          eventList.appendChild(item);
+        });
+      }
+
+      function renderAll() {
+        renderMachines();
+        renderEventList();
+      }
+
+      // ================================================
+      // 8. VERIFY ADMIN / INVIGILATOR ROLE
+      // ================================================
+
+      async function verifyRole(user) {
+        const { data, error } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id);
+
+        if (error) throw error;
+
+        const roles = (data || []).map((item) =>
+          String(item.role).toLowerCase()
+        );
+
+        return roles.includes('admin') || roles.includes('invigilator');
+      }
+
+      async function showDashboard(user) {
+        try {
+          const allowed = await verifyRole(user);
+
+          if (!allowed) {
+            loginStatus.textContent =
+              'Tài khoản chưa có quyền admin hoặc invigilator.';
+
+            loginStatus.className = 'status-line error';
+
+            await supabase.auth.signOut();
+            return;
+          }
+
+          currentUser = user;
+
+          document.getElementById('accountEmail').textContent =
+            user.email || 'Tài khoản ONROSI';
+
+          loginPanel.classList.add('hidden');
+          dashboard.classList.remove('hidden');
+
+          document.getElementById('systemStatus').textContent = 'SẴN SÀNG';
+
+          setConnectionStatus(
+            'Đã xác thực tài khoản. Hãy nhập mã phòng để giám sát.',
+            'ok'
+          );
+        } catch (error) {
+          loginStatus.textContent =
+            'Không thể xác minh quyền: ' + error.message;
+
+          loginStatus.className = 'status-line error';
+        }
+      }
+
+      // ================================================
+      // 9. LOGIN
+      // ================================================
+
+      loginButton.addEventListener('click', async () => {
+        const email = document.getElementById('email').value.trim();
+
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+          loginStatus.textContent = 'Vui lòng nhập email và mật khẩu.';
+
+          loginStatus.className = 'status-line error';
+          return;
+        }
+
+        loginButton.disabled = true;
+        loginStatus.textContent = 'Đang xác thực...';
+
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (error) throw error;
+
+          await showDashboard(data.user);
+        } catch (error) {
+          loginStatus.textContent = 'Đăng nhập thất bại: ' + error.message;
+
+          loginStatus.className = 'status-line error';
+        } finally {
+          loginButton.disabled = false;
+        }
+      });
+
+      // ================================================
+      // 10. LOAD ROOM EVENTS
+      // ================================================
+
+      async function loadEvents(roomCode) {
+        const { data, error } = await supabase
+          .from('monitor_events')
+          .select(
+            'id, user_id, room_code, machine_code, event_type, event_time, details'
+          )
+          .eq('room_code', roomCode)
+          .order('event_time', { ascending: false })
+          .limit(MAX_EVENTS);
+
+        if (error) throw error;
+
+        allEvents = data || [];
+        renderAll();
+      }
+
+      // ================================================
+      // 11. CONNECT REALTIME
+      // ================================================
+
+      async function connectRoom() {
+        const roomCode = roomInput.value.trim();
+
+        if (!roomCode) {
+          setConnectionStatus('Vui lòng nhập mã phòng.', 'error');
+          return;
+        }
+
+        if (!currentUser) {
+          setConnectionStatus('Bạn chưa đăng nhập.', 'error');
+          return;
+        }
+
+        connectButton.disabled = true;
+
+        setConnectionStatus('Đang tải dữ liệu phòng...', 'warning');
+
+        try {
+          if (realtimeChannel) {
+            await supabase.removeChannel(realtimeChannel);
+            realtimeChannel = null;
+          }
+
+          currentRoom = roomCode;
+          allEvents = [];
+
+          await loadEvents(roomCode);
+
+          realtimeChannel = supabase
+            .channel('monitor-room-' + roomCode)
+
+            .on(
+              'postgres_changes',
+              {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'monitor_events',
+                filter: 'room_code=eq.' + roomCode,
+              },
+              (payload) => {
+                const newEvent = payload.new;
+
+                if (newEvent.room_code !== currentRoom) return;
+
+                allEvents = [
+                  newEvent,
+                  ...allEvents.filter((item) => item.id !== newEvent.id),
+                ].slice(0, MAX_EVENTS);
+
+                renderAll();
+              }
+            )
+
+            .subscribe((status) => {
+              if (status === 'SUBSCRIBED') {
+                setConnectionStatus(
+                  'Đã kết nối phòng ' +
+                    currentRoom +
+                    '. Đang nhận sự kiện Realtime.',
+                  'ok'
+                );
+
+                document.getElementById('systemStatus').textContent = 'ONLINE';
+              }
+
+              if (status === 'CHANNEL_ERROR') {
+                setConnectionStatus(
+                  'Realtime gặp lỗi. Kiểm tra cấu hình Supabase và quyền truy cập.',
+                  'error'
+                );
+
+                document.getElementById('systemStatus').textContent = 'LỖI';
+              }
+
+              if (status === 'TIMED_OUT') {
+                setConnectionStatus(
+                  'Kết nối Realtime hết thời gian chờ.',
+                  'warning'
+                );
+
+                document.getElementById('systemStatus').textContent = 'TIMEOUT';
+              }
+
+              if (status === 'CLOSED') {
+                document.getElementById('systemStatus').textContent = 'OFFLINE';
+              }
+            });
+
+          disconnectButton.disabled = false;
+        } catch (error) {
+          setConnectionStatus(
+            'Không tải được dữ liệu: ' + error.message,
+            'error'
+          );
+        } finally {
+          connectButton.disabled = false;
+        }
+      }
+
+      connectButton.addEventListener('click', connectRoom);
+
+      // ================================================
+      // 12. DISCONNECT
+      // ================================================
+
+      async function disconnectRoom() {
+        if (realtimeChannel) {
+          await supabase.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+
+        currentRoom = '';
+        allEvents = [];
+
+        renderAll();
+
+        disconnectButton.disabled = true;
+
+        document.getElementById('systemStatus').textContent = 'OFFLINE';
+
+        setConnectionStatus('Đã ngắt kết nối phòng thi.');
+      }
+
+      disconnectButton.addEventListener('click', disconnectRoom);
+
+      // ================================================
+      // 13. LOGOUT
+      // ================================================
+
+      logoutButton.addEventListener('click', async () => {
+        await disconnectRoom();
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          setConnectionStatus('Không thể đăng xuất: ' + error.message, 'error');
+        }
+      });
+
+      // ================================================
+      // 14. INITIALIZE
+      // ================================================
+
+      createMachineCards();
+
+      try {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session?.user) {
+          await showDashboard(data.session.user);
+        } else {
+          loginStatus.textContent = 'Hãy đăng nhập tài khoản giám thị ONROSI.';
+
+          loginStatus.className = 'status-line';
+        }
+      } catch (error) {
+        loginStatus.textContent = 'Lỗi khởi tạo Supabase: ' + error.message;
+
+        loginStatus.className = 'status-line error';
+      }
+
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          currentUser = null;
+
+          if (realtimeChannel) {
+            await supabase.removeChannel(realtimeChannel);
+            realtimeChannel = null;
+          }
+
+          dashboard.classList.add('hidden');
+          loginPanel.classList.remove('hidden');
+
+          loginStatus.textContent = 'Phiên đăng nhập đã kết thúc.';
+
+          document.getElementById('systemStatus').textContent = 'OFFLINE';
+        }
+      });
+    </script>
+  </body>
+</html>

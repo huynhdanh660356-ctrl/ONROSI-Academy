@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ONROSI AI EXAM MONITOR</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #101014;
+        color: #f5d77a;
+        font-family: Arial, sans-serif;
+        text-align: center;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      p {
+        color: #ddd;
+      }
+      button {
+        padding: 13px 22px;
+        margin: 8px;
+        border: 0;
+        border-radius: 9px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      #start {
+        background: #e5bd52;
+        color: #17120a;
+      }
+      #stop {
+        background: #444;
+        color: white;
+      }
+      video {
+        display: block;
+        width: 100%;
+        max-width: 900px;
+        margin: 20px auto;
+        background: #25252b;
+        border: 1px solid #b9943b;
+        border-radius: 12px;
+      }
+      #status {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ONROSI AI EXAM MONITOR</h1>
+    <p>Thử nghiệm chia sẻ màn hình có sự đồng ý</p>
+
+    <button id="start">BẮT ĐẦU CHIA SẺ</button>
+    <button id="stop" disabled>DỪNG CHIA SẺ</button>
+
+    <p id="status">Trạng thái: Chưa chia sẻ màn hình</p>
+    <video id="preview" autoplay playsinline muted></video>
+
+    <script>
+      const start = document.getElementById('start');
+      const stop = document.getElementById('stop');
+      const preview = document.getElementById('preview');
+      const status = document.getElementById('status');
+
+      let stream = null;
+
+      start.addEventListener('click', async () => {
+        try {
+          if (!navigator.mediaDevices?.getDisplayMedia) {
+            status.textContent =
+              'Trình duyệt này chưa hỗ trợ chia sẻ màn hình.';
+            return;
+          }
+
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: false,
+          });
+
+          preview.srcObject = stream;
+          status.textContent = 'Đang chia sẻ màn hình.';
+          start.disabled = true;
+          stop.disabled = false;
+
+          stream.getVideoTracks()[0].addEventListener('ended', () => {
+            stopSharing();
+          });
+        } catch (error) {
+          status.textContent = 'Không thể chia sẻ: ' + error.message;
+        }
+      });
+
+      function stopSharing() {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+          stream = null;
+        }
+
+        preview.srcObject = null;
+        status.textContent = 'Đã dừng chia sẻ màn hình.';
+        start.disabled = false;
+        stop.disabled = true;
+      }
+
+      stop.addEventListener('click', stopSharing);
+    </script>
+  </body>
+</html>

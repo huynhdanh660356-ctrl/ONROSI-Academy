@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101014" />
+    <title>ONROSI | Student Monitor</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 24px 16px;
+        background: #101014;
+        color: #f1d27b;
+        font-family: Arial, sans-serif;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 650px;
+        margin: auto;
+      }
+
+      header {
+        text-align: center;
+        padding: 20px 0 28px;
+      }
+
+      .symbol {
+        font-size: 35px;
+        letter-spacing: 12px;
+        color: #e5bd52;
+      }
+
+      h1 {
+        font-size: 27px;
+        letter-spacing: 3px;
+        margin: 12px 0 5px;
+      }
+
+      .subtitle {
+        color: #aaa;
+        font-size: 12px;
+        letter-spacing: 2px;
+      }
+
+      .panel {
+        background: #19191f;
+        border: 1px solid #665329;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 16px;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        margin: 0 0 18px;
+      }
+
+      label {
+        display: block;
+        color: #ccc;
+        font-size: 13px;
+        margin: 13px 0 7px;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px;
+        background: #101014;
+        color: white;
+        border: 1px solid #8d7135;
+        border-radius: 8px;
+        outline: none;
+        font-size: 15px;
+      }
+
+      input:focus {
+        border-color: #f1d27b;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 16px;
+        background: #e5bd52;
+        color: #17120a;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .secondary {
+        background: transparent;
+        color: #e5bd52;
+        border: 1px solid #8d7135;
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #333;
+        color: #ddd;
+        font-size: 14px;
+      }
+
+      .status-row:last-child {
+        border-bottom: none;
+      }
+
+      .value {
+        color: #f1d27b;
+        font-weight: bold;
+        text-align: right;
+      }
+
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #888;
+        margin-right: 7px;
+      }
+
+      .dot.online {
+        background: #36c878;
+        box-shadow: 0 0 9px #36c878;
+      }
+
+      .dot.warning {
+        background: #e5bd52;
+      }
+
+      .notice {
+        color: #aaa;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-top: 15px;
+      }
+
+      .warning-box {
+        display: none;
+        background: #351d1d;
+        border: 1px solid #a94d4d;
+        border-radius: 9px;
+        padding: 13px;
+        color: #ffaaaa;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 16px;
+      }
+
+      .warning-box.show {
+        display: block;
+      }
+
+      #log {
+        max-height: 220px;
+        overflow-y: auto;
+        color: #bbb;
+        font-size: 12px;
+        line-height: 1.8;
+      }
+
+      .log-item {
+        border-bottom: 1px solid #303036;
+        padding: 8px 0;
+      }
+
+      footer {
+        text-align: center;
+        color: #777;
+        font-size: 11px;
+        line-height: 1.7;
+        padding: 20px 0;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="container">
+      <header>
+        <div class="symbol">∫ Σ π</div>
+        <h1>ONROSI</h1>
+        <div class="subtitle">ACADEMY · EXAM MONITOR</div>
+      </header>
+
+      <!-- THAM GIA PHÒNG -->
+      <section class="panel" id="joinPanel">
+        <h2>THAM GIA PHÒNG THI</h2>
+
+        <label for="room">Mã phòng thi</label>
+        <input id="room" placeholder="Ví dụ: ONROSI-001" autocomplete="off" />
+
+        <label for="machine">Mã máy thi</label>
+        <input id="machine" placeholder="Ví dụ: ONR-001" autocomplete="off" />
+
+        <button id="joinBtn">THAM GIA</button>
+
+        <p class="notice">
+          Nhập mã phòng và mã máy do giám thị cung cấp. Hệ thống ghi nhận trạng
+          thái phiên thi và các sự kiện liên quan đến trang thi.
+        </p>
+      </section>
+
+      <!-- TRẠNG THÁI -->
+      <section class="panel hidden" id="monitorPanel">
+        <h2>TRẠNG THÁI THÍ SINH</h2>
+
+        <div class="status-row">
+          <span>Mã phòng</span>
+          <span class="value" id="roomValue">---</span>
+        </div>
+
+        <div class="status-row">
+          <span>Mã máy</span>
+          <span class="value" id="machineValue">---</span>
+        </div>
+
+        <div class="status-row">
+          <span>Kết nối trình duyệt</span>
+          <span class="value" id="connectionValue">
+            <span class="dot online"></span> Đang hoạt động
+          </span>
+        </div>
+
+        <div class="status-row">
+          <span>Trạng thái phiên</span>
+          <span class="value" id="examStatus">Đã tham gia</span>
+        </div>
+
+        <div class="status-row">
+          <span>Số lần trang không hiển thị</span>
+          <span class="value" id="warningCount">0</span>
+        </div>
+
+        <div class="status-row">
+          <span>Thời gian tham gia</span>
+          <span class="value" id="joinTime">---</span>
+        </div>
+
+        <div class="warning-box" id="warningBox">
+          <strong>⚠ CẦN GIÁM THỊ XÁC MINH</strong>
+          <div>
+            Hệ thống ghi nhận trang thi không còn hiển thị. Vui lòng chờ giám
+            thị kiểm tra.
+          </div>
+        </div>
+
+        <button id="startBtn">XÁC NHẬN BẮT ĐẦU THI</button>
+
+        <button id="finishBtn" class="secondary" disabled>ĐÃ NỘP BÀI</button>
+
+        <p class="notice">
+          Sự kiện chuyển tab chỉ là tín hiệu cần kiểm tra, không tự động chứng
+          minh thí sinh vi phạm.
+        </p>
+      </section>
+
+      <!-- NHẬT KÝ -->
+      <section class="panel hidden" id="logPanel">
+        <h2>NHẬT KÝ HOẠT ĐỘNG</h2>
+        <div id="log">Chưa có hoạt động.</div>
+      </section>
+
+      <footer>
+        ONROSI ACADEMY<br />
+        TRI THỨC HỘI TỤ – TÀI NĂNG CÙNG TỎA SÁNG
+      </footer>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      let joined = false;
+      let started = false;
+      let finished = false;
+      let warningCount = 0;
+
+      function addLog(message) {
+        const log = $('log');
+        const item = document.createElement('div');
+
+        item.className = 'log-item';
+
+        const time = new Date().toLocaleTimeString('vi-VN');
+
+        item.textContent = `[${time}] ${message}`;
+
+        if (log.textContent === 'Chưa có hoạt động.') {
+          log.textContent = '';
+        }
+
+        log.prepend(item);
+      }
+
+      function markForReview() {
+        warningCount++;
+
+        $('warningCount').textContent = warningCount;
+        $('examStatus').textContent = 'CẦN GIÁM THỊ XÁC MINH';
+        $('examStatus').style.color = '#ff7777';
+
+        $('warningBox').classList.add('show');
+
+        addLog(
+          'CẢNH BÁO: Trang thi không còn hiển thị. Lần ghi nhận ' + warningCount
+        );
+      }
+
+      // THAM GIA PHÒNG
+      $('joinBtn').addEventListener('click', () => {
+        const room = $('room').value.trim();
+        const machine = $('machine').value.trim();
+
+        if (!room || !machine) {
+          alert('Vui lòng nhập đầy đủ mã phòng và mã máy.');
+          return;
+        }
+
+        if (!/^ONR-\d{3}$/i.test(machine)) {
+          alert('Mã máy phải có dạng ONR-001.');
+          return;
+        }
+
+        joined = true;
+
+        $('roomValue').textContent = room;
+        $('machineValue').textContent = machine.toUpperCase();
+
+        $('joinTime').textContent = new Date().toLocaleTimeString('vi-VN');
+
+        $('joinPanel').classList.add('hidden');
+        $('monitorPanel').classList.remove('hidden');
+        $('logPanel').classList.remove('hidden');
+
+        addLog('Thí sinh tham gia phòng thi.');
+      });
+
+      // BẮT ĐẦU THI
+      $('startBtn').addEventListener('click', () => {
+        if (!joined || started || finished) return;
+
+        started = true;
+
+        $('examStatus').textContent = 'Đang làm bài';
+        $('examStatus').style.color = '#f1d27b';
+
+        $('startBtn').disabled = true;
+        $('finishBtn').disabled = false;
+
+        addLog('Thí sinh xác nhận bắt đầu thi.');
+      });
+
+      // XÁC NHẬN ĐÃ NỘP
+      $('finishBtn').addEventListener('click', () => {
+        if (!started || finished) return;
+
+        finished = true;
+
+        $('examStatus').textContent = 'Đã nộp bài';
+        $('examStatus').style.color = '#36c878';
+
+        $('finishBtn').disabled = true;
+
+        addLog('Thí sinh xác nhận đã nộp bài.');
+      });
+
+      // PHÁT HIỆN TRANG THI KHÔNG CÒN HIỂN THỊ
+      document.addEventListener('visibilitychange', () => {
+        if (!joined || !started || finished) return;
+
+        if (document.hidden) {
+          markForReview();
+        } else {
+          addLog('Thí sinh quay lại trang ONROSI.');
+        }
+      });
+
+      // THEO DÕI KẾT NỐI MẠNG
+      window.addEventListener('online', () => {
+        if (!joined || finished) return;
+
+        $('connectionValue').innerHTML =
+          '<span class="dot online"></span> Đang hoạt động';
+
+        addLog('Trình duyệt báo có kết nối mạng.');
+      });
+
+      window.addEventListener('offline', () => {
+        if (!joined || finished) return;
+
+        $('connectionValue').innerHTML =
+          '<span class="dot warning"></span> Mất kết nối';
+
+        addLog('Trình duyệt báo mất kết nối mạng.');
+      });
+    </script>
+  </body>
+</html>
